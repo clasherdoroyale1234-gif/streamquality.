@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Baixar arquivos do repositorio
         uses: actions/checkout@v4
@@ -14,7 +15,7 @@ jobs:
       - name: Descompactar projeto
         run: |
           ZIP=$(find . -maxdepth 2 -type f -iname '*.zip' | head -n 1)
-          test -n "$ZIP" || { echo 'ZIP nao encontrado'; exit 1; }
+          test -n "$ZIP" || { echo "ZIP nao encontrado"; exit 1; }
           mkdir -p extracted
           unzip -q "$ZIP" -d extracted
           test -f extracted/StreamQuality/settings.gradle.kts
@@ -31,10 +32,15 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Configurar Android
-        uses: android-actions/setup-android@v3
+        shell: bash
+        run: |
+          echo "Android SDK: $ANDROID_HOME"
+          test -d "$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Gerar APK
-        run: gradle -p extracted/StreamQuality assembleDebug
+        run: |
+          gradle -p extracted/StreamQuality assembleDebug --stacktrace
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
