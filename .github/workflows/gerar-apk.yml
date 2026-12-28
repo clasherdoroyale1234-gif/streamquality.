@@ -1,0 +1,44 @@
+name: Gerar APK Stream Quality
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos do repositorio
+        uses: actions/checkout@v4
+
+      - name: Descompactar projeto
+        run: |
+          ZIP=$(find . -maxdepth 2 -type f -iname '*.zip' | head -n 1)
+          test -n "$ZIP" || { echo 'ZIP nao encontrado'; exit 1; }
+          mkdir -p extracted
+          unzip -q "$ZIP" -d extracted
+          test -f extracted/StreamQuality/settings.gradle.kts
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Configurar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Gerar APK
+        run: gradle -p extracted/StreamQuality assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StreamQuality-APK
+          path: extracted/StreamQuality/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
