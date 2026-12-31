@@ -88,6 +88,11 @@ jobs:
           print("Compatibilidade HTTP ativada")
           PY
 
+      - name: Atualizar leitor M3U
+        run: |
+          cp StreamQuality-MainActivity.kt extracted/StreamQuality/app/src/main/java/br/com/streamquality/app/MainActivity.kt
+          echo "Leitor M3U 0.2 instalado"
+
       - name: Gerar APK
         run: |
           gradle -p extracted/StreamQuality assembleDebug --stacktrace
