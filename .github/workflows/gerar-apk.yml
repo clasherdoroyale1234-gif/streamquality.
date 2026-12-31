@@ -40,6 +40,7 @@ jobs:
 
       - name: Gerar APK
         run: |
+          printf '\nandroid.useAndroidX=true\n' >> extracted/StreamQuality/gradle.properties
           gradle -p extracted/StreamQuality assembleDebug --stacktrace
 
       - name: Disponibilizar APK
